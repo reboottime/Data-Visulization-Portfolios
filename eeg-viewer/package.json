@@ -1,0 +1,19 @@
+{
+  "name": "eeg-viewer",
+  "version": "1.0.0",
+  "description": "EEG waveform visualization with uPlot",
+  "main": "src/index.ts",
+  "dependencies": {
+    "clsx": "^2.1.0",
+    "react": "^19.0.0",
+    "tailwind-merge": "^2.2.0",
+    "uplot": "^1.6.30"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "typescript": "^5.9.0"
+  },
+  "peerDependencies": {
+    "react": "^18.0.0 || ^19.0.0"
+  }
+}
