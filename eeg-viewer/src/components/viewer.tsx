@@ -49,7 +49,7 @@ const ViewerRoot = forwardRef<ViewerHandle, ViewerProps>(function Viewer(
   ref
 ) {
   const windowSizeMs = windowSize * 1000
-  const { metadata, chunk, currentTime, loading, seekTo, scrollBy } = useViewer({
+  const { metadata, chunk, currentTime, loading, error, seekTo, scrollBy } = useViewer({
     dataProvider,
     windowSize: windowSizeMs,
   })
@@ -64,12 +64,16 @@ const ViewerRoot = forwardRef<ViewerHandle, ViewerProps>(function Viewer(
   )
 
   // Sync internal state when prop changes (for external control)
-  // Compare by value to avoid infinite loop from array reference changes
-  const initialHiddenKey = JSON.stringify(initialHidden.slice().sort())
+  // Use ref to track previous value and only update on actual content changes
+  const prevHiddenRef = useRef<string[]>(initialHidden)
   useEffect(() => {
-    setHiddenSet(new Set(initialHidden))
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initialHiddenKey])
+    const prevSorted = prevHiddenRef.current.slice().sort().join(',')
+    const nextSorted = initialHidden.slice().sort().join(',')
+    if (prevSorted !== nextSorted) {
+      setHiddenSet(new Set(initialHidden))
+      prevHiddenRef.current = initialHidden
+    }
+  }, [initialHidden])
 
   const toggleChannel = useCallback(
     (id: string) => {
@@ -112,6 +116,7 @@ const ViewerRoot = forwardRef<ViewerHandle, ViewerProps>(function Viewer(
     windowSize: windowSizeMs,
     sensitivity,
     loading,
+    error,
     seekTo,
     scrollBy,
     toggleChannel,

@@ -10,7 +10,7 @@ export { ChannelSelector, type ChannelSelectorProps } from './components/channel
 export { useViewerContext, type ViewerContextValue } from './components/context'
 
 // Hooks
-export { useViewer } from './hooks/use-viewer'
+export { useViewer, type UseViewerResult } from './hooks/use-viewer'
 
 // Provider types
 export type {

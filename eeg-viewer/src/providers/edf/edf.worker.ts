@@ -53,8 +53,8 @@ type EDFWorkerResponse =
   | { type: 'DATA_RESULT'; requestId: string; samples: EDFSample[] }
   | { type: 'DATA_ERROR'; requestId: string; error: string }
 
-// Load edfjs from CDN
-importScripts('https://cdn.jsdelivr.net/npm/edfjs@latest/dist/edf.min.js')
+// Load edfjs from CDN (pinned version for stability)
+importScripts('https://cdn.jsdelivr.net/npm/edfjs@0.6.0/dist/edf.min.js')
 
 let edf: EDF | null = null
 let metadata: EDFMetadata | null = null
@@ -111,15 +111,15 @@ async function getData(startMs: number, endMs: number, requestId: string, isRetr
     const channelData = await edf.get_physical_samples(t0, dt, channelLabels, n)
 
     // Validate all channels have data - edfjs may return incomplete data on first call
-    // for large files while internal indexes are being built lazily
+    // for large files while internal indexes are being built lazily.
+    // Note: We only check for empty arrays, not zero values. Legitimate EEG data can
+    // contain flatlines (e.g., disconnected electrodes, isoelectric signals).
     const emptyChannels = channelLabels.filter((label) => {
       const samples = channelData[label]
-      if (!samples || samples.length === 0) return true
-      // Check if all values are exactly 0 (suspicious for EEG data)
-      return samples.every((v) => v === 0)
+      return !samples || samples.length === 0
     })
 
-    // If channels missing data, retry once after short delay
+    // If channels missing data on first call, retry once after short delay
     if (emptyChannels.length > 0 && !isRetry) {
       await new Promise((r) => setTimeout(r, 100))
       return getData(startMs, endMs, requestId, true)

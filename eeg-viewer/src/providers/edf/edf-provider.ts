@@ -79,6 +79,11 @@ export class EDFProvider implements EEGDataProvider {
   }
 
   terminate() {
+    // Reject all pending requests before terminating
+    for (const { reject } of this.pendingRequests.values()) {
+      reject(new Error('Provider terminated'))
+    }
+    this.pendingRequests.clear()
     this.worker.terminate()
   }
 }

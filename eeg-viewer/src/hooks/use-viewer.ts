@@ -12,7 +12,7 @@ interface UseViewerOptions {
   windowSize: number // ms
 }
 
-interface UseViewerResult {
+export interface UseViewerResult {
   metadata: EEGMetadata | null
   chunk: EEGDataChunk | null
   currentTime: number

@@ -14,6 +14,7 @@ export interface ViewerContextValue {
   windowSize: number
   sensitivity: number
   loading: boolean
+  error: Error | null
   seekTo: (timeMs: number) => void
   scrollBy: (deltaMs: number) => void
   toggleChannel: (id: string) => void

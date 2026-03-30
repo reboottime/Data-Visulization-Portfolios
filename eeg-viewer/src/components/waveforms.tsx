@@ -202,7 +202,6 @@ export const Waveforms = forwardRef<HTMLDivElement, WaveformsProps>(function Wav
     windowSize,
     totalContentHeight,
     channelHeight,
-    currentTime,
   ])
 
   // Sync scroll when labels scroll
